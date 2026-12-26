@@ -11,7 +11,6 @@ Features:
 
 from __future__ import annotations
 
-import os
 import uuid
 from datetime import date, timedelta
 
@@ -20,7 +19,7 @@ import plotly.express as px
 import streamlit as st
 from dotenv import load_dotenv
 
-from agent import ask_agent, get_gemini_api_key, get_gemini_model
+from agent import ask_agent, get_gemini_api_key
 from nasa_client import NasaApiError, get_asteroids, get_solar_flares
 
 # Load environment variables from .env.
@@ -111,21 +110,6 @@ with st.sidebar:
     if st.button("Refresh NASA Data", width="stretch"):
         st.cache_data.clear()
         st.rerun()
-
-    st.divider()
-    st.subheader("API Status")
-
-    nasa_key = os.getenv("NASA_API_KEY", "").strip()
-    if nasa_key and nasa_key != "DEMO_KEY":
-        st.success("NASA API Key: Personal key set")
-    else:
-        st.warning("NASA API Key: Using DEMO_KEY (rate-limited)")
-
-    gemini_key = get_gemini_api_key()
-    if gemini_key:
-        st.success(f"Gemini API Key: Set ({get_gemini_model()})")
-    else:
-        st.error("Gemini API Key: Missing in .env")
 
     st.divider()
     st.subheader("Try Asking")
@@ -378,11 +362,13 @@ with clear_col:
         st.session_state["thread_id"] = str(uuid.uuid4())
         st.rerun()
 
-if not gemini_key:
+has_gemini_key = bool(get_gemini_api_key())
+
+if not has_gemini_key:
     st.info(
-        "To enable the AI chat agent, copy `.env.example` to `.env`, add your "
-        "`GEMINI_API_KEY`, and restart Streamlit. The charts above work right away "
-        "with NASA data!"
+        "The AI chat assistant is not configured yet. Please add your Gemini key "
+        "to your local `.env` file and restart Streamlit. The charts above work "
+        "right away with NASA data!"
     )
 
 # Render all previous messages in the conversation.
@@ -410,10 +396,11 @@ if user_input:
         st.markdown(user_input)
 
     with st.chat_message("assistant"):
-        if not gemini_key:
+        if not has_gemini_key:
             error_msg = (
-                "I need a `GEMINI_API_KEY` in your `.env` file before I can answer "
-                "questions. Please add it and restart the app."
+                "The AI chat assistant is unavailable right now because the Gemini "
+                "key is not configured. Please add it to your local `.env` file "
+                "and restart the app."
             )
             st.warning(error_msg)
             st.session_state["chat_history"].append(
@@ -429,9 +416,11 @@ if user_input:
                     answer = result["answer"]
                     tools_used = result["tools_used"]
                 except Exception as exc:
+                    print(f"[agent error] {exc}")
                     answer = (
-                        f"Sorry, something went wrong while running the agent: {exc}\n\n"
-                        "Double-check your `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`."
+                        "Sorry, something went wrong while running the assistant. "
+                        "Please check your local `.env` setup and terminal output, "
+                        "then try again."
                     )
                     tools_used = []
 
