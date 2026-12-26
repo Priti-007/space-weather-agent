@@ -32,7 +32,7 @@ from tools import NASA_TOOLS
 load_dotenv()
 
 # Default model name (can be overridden by setting GEMINI_MODEL in .env).
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class AgentState(TypedDict):

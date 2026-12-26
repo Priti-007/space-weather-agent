@@ -67,7 +67,7 @@ Open `.env` in your editor and fill in your keys:
 ```env
 NASA_API_KEY=your_nasa_api_key_here
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 - **Never commit `.env` to Git** — it is already listed in `.gitignore`.
