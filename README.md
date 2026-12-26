@@ -2,6 +2,17 @@
 
 A beginner-friendly Python project that combines live **NASA Open APIs**, a **LangGraph + Gemini** tool-calling agent, and an interactive **Streamlit + Plotly** dashboard.
 
+## Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Near-Earth Asteroids
+![Asteroids](screenshots/asteroids.png)
+
+### AI Agent Chat
+![Agent chat](screenshots/agent-chat.png)
+
 Ask questions like:
 > *"Is anything dangerous for satellites this week?"*
 
